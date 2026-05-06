@@ -1,0 +1,9 @@
+package com.example.bigschoolexample.presentation.state
+
+import com.example.bigschoolexample.domain.model.Character
+
+data class CharacterUiState(
+    val isLoading: Boolean = false,
+    val character: Character? = null,
+    val error: String? = null
+)

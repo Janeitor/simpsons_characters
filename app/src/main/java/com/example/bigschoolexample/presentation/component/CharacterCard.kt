@@ -1,9 +1,7 @@
-package components
+package com.example.bigschoolexample.presentation.component
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -18,7 +16,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 
 /**
@@ -46,9 +43,10 @@ fun CharacterCard(
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
-        Row(modifier = Modifier.padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically)
-        {
+        Row(
+            modifier = Modifier.padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             // Imagen del personaje con Coil
             AsyncImage(
                 model = imageUrl,
@@ -77,7 +75,6 @@ fun CharacterCard(
                     text = "Ocupación: $occupation",
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.Gray,
-
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -86,9 +83,9 @@ fun CharacterCard(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(color = Color(0xFFF5F5F5), RoundedCornerShape(8.dp))// Gris muy clarito
+                        .background(color = Color(0xFFF5F5F5), RoundedCornerShape(8.dp)) // Gris muy clarito
                         .padding(8.dp)
-                   ) {
+                ) {
                     Text(
                         text = "\"$quote\"",
                         style = MaterialTheme.typography.bodySmall,

@@ -1,4 +1,4 @@
-package components
+package com.example.bigschoolexample.presentation.component
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -125,21 +125,6 @@ fun SimpsonSearchBar(
         ),
         singleLine = true
     )
-}
-
-@Composable
-fun OutLinedTextField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    modifier: Modifier,
-    placeholder: () -> Unit,
-    leadingIcon: () -> Unit,
-    trailingIcon: () -> Unit,
-    shape: RoundedCornerShape,
-    colors: TextFieldColors,
-    singleLine: Boolean
-) {
-    TODO("Not yet implemented")
 }
 
 @Preview(showBackground = true, backgroundColor = 0xFFFFFBFA)

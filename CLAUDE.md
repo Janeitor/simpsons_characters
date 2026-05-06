@@ -1,7 +1,12 @@
 # Arquitectura del Proyecto: BigSchoolExample
 
+## ⚠️ REGLAS OBLIGATORIAS (Leer antes de trabajar)
+1. **SIEMPRE** leer y seguir las reglas definidas en **`rules.md`**.
+2. **SIEMPRE** leer y respetar la arquitectura definida en **`ARCHITECTURE.md`**.
+   - No realizar cambios sin verificar primero que cumplen con estas normativas.
+
 ## Resumen General
-BigSchoolExample es una aplicación Android desarrollada en Kotlin utilizando Jetpack Compose para la interfaz de usuario. El proyecto sigue una estructura modular estándar de Android, con un único módulo principal `:app`.
+BigSchoolExample es una aplicación Android desarrollada en Kotlin utilizando Jetpack Compose para la interfaz de usuario. Sigue una arquitectura MVVM con Clean Architecture simplificada.
 
 ## Estructura de Carpetas
 - **/app/src/main/java/com/example/bigschoolexample/**: Código fuente principal de la app.
