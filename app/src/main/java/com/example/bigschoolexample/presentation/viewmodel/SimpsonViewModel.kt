@@ -29,12 +29,22 @@ class SimpsonViewModel @JvmOverloads constructor(
     }
 
     fun getCharacters() {
+        if (_uiState.value.isLoading || _uiState.value.endReached) return
+
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
             
-            when (val result = repository.getCharacters(1)) {
+            val nextPage = _uiState.value.currentPage
+            when (val result = repository.getCharacters(nextPage)) {
                 is AppResult.Success -> {
-                    _uiState.update { it.copy(isLoading = false, characters = result.data) }
+                    _uiState.update { 
+                        it.copy(
+                            isLoading = false, 
+                            characters = it.characters + result.data,
+                            currentPage = nextPage + 1,
+                            endReached = result.data.isEmpty() // O basarse en un total de la API si estuviera disponible
+                        ) 
+                    }
                 }
                 is AppResult.Error -> {
                     _uiState.update { it.copy(isLoading = false, error = result.message) }
@@ -48,21 +58,14 @@ class SimpsonViewModel @JvmOverloads constructor(
 
     fun searchCharacters(query: String) {
         if (query.isBlank()) {
+            _uiState.update { it.copy(characters = emptyList(), currentPage = 1, endReached = false) }
             getCharacters()
             return
         }
         
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, error = null) }
+            _uiState.update { it.copy(isLoading = true, error = null, endReached = true) } // Bloqueamos paginación en búsqueda simple
             
-            // Note: The current repository doesn't have a search method by name.
-            // For now, we will filter the current list or you might want to add a search method to the repository.
-            // If the API supports search, we should use that. 
-            // Looking at the logs, it seems the user is fetching by ID 11 (Rod Flanders).
-            // Let's implement a basic filtering or a mock search if the repository doesn't support it.
-            
-            // If the repository had a search method, we would call it here.
-            // Since it only has getCharacters(page), we can fetch all and filter or just keep it simple.
             val result = repository.getCharacters(1)
             when (result) {
                 is AppResult.Success -> {

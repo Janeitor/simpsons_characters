@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -74,11 +75,11 @@ fun HomeScreen(
             }
         )
 
-        if (uiState.isLoading) {
+        if (uiState.isLoading && uiState.characters.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = Color.Yellow)
             }
-        } else if (uiState.error != null) {
+        } else if (uiState.error != null && uiState.characters.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(text = uiState.error!!, color = Color.Red)
             }
@@ -87,13 +88,33 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(bottom = 16.dp)
             ) {
-                items(uiState.characters) { character ->
+                items(uiState.characters.size) { index ->
+                    val character = uiState.characters[index]
+                    
+                    // Trigger loading more when reaching the end
+                    if (index >= uiState.characters.size - 1 && !uiState.isLoading && !uiState.endReached && myQuery.isEmpty()) {
+                        viewModel.getCharacters()
+                    }
+
                     CharacterCard(
                         name = character.name,
                         occupation = character.occupation,
                         quote = character.phrase,
                         imageUrl = character.imageUrl
                     )
+                }
+
+                if (uiState.isLoading) {
+                    item {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator(color = Color.Yellow)
+                        }
+                    }
                 }
             }
         }
