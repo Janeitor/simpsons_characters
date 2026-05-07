@@ -4,6 +4,7 @@ import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import java.util.concurrent.TimeUnit
 
 object SimpsonsApiClient {
     private const val BASE_URL = "https://thesimpsonsapi.com/api/"
@@ -13,12 +14,10 @@ object SimpsonsApiClient {
     }
 
     private val client = OkHttpClient.Builder()
-        .apply {
-            // Solo añadir loggin si estamos en modo debug
-            // Como no tenemos acceso directo a BuildConfig de forma segura aquí sin inyección, 
-            // lo dejamos habilitado para este ejercicio o usamos una condición simple.
-            addInterceptor(loggingInterceptor)
-        }
+        .connectTimeout(30, TimeUnit.SECONDS) // Tiempo para establecer conexión
+        .readTimeout(30, TimeUnit.SECONDS)    // Tiempo para recibir datos
+        .writeTimeout(30, TimeUnit.SECONDS)   // Tiempo para enviar datos
+        .addInterceptor(loggingInterceptor)
         .build()
 
     val api: SimpsonsApiService by lazy {

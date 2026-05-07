@@ -7,11 +7,14 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -31,7 +34,7 @@ import com.example.bigschoolexample.presentation.viewmodel.SimpsonViewModel
 import com.example.bigschoolexample.ui.theme.BigSchoolExampleTheme
 import com.example.bigschoolexample.presentation.component.CharacterCard
 import com.example.bigschoolexample.presentation.component.CharactersSearchHeader
-import com.example.bigschoolexample.presentation.component.SimpsonSearchBar
+
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -59,13 +62,16 @@ fun HomeScreen(
             .fillMaxSize()
             .background(Color.Gray)
     ) {
-        var myQuery:String by remember { mutableStateOf( value = "")}
+        var myQuery by remember { mutableStateOf("") }
         
         CharactersSearchHeader(
             title = "Simpsons",
             subtitle = "Busca tu personaje",
             searchQuery = myQuery,
-            onQueryChange = { newQuery -> myQuery = newQuery }
+            onQueryChange = { newQuery -> 
+                myQuery = newQuery
+                viewModel.searchCharacters(newQuery)
+            }
         )
 
         if (uiState.isLoading) {
@@ -77,27 +83,20 @@ fun HomeScreen(
                 Text(text = uiState.error!!, color = Color.Red)
             }
         } else {
-            uiState.character?.let { character ->
-                CharacterCard(
-                    name = character.name,
-                    occupation = character.occupation,
-                    quote = character.phrase,
-                    imageUrl = character.imageUrl
-                )
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = 16.dp)
+            ) {
+                items(uiState.characters) { character ->
+                    CharacterCard(
+                        name = character.name,
+                        occupation = character.occupation,
+                        quote = character.phrase,
+                        imageUrl = character.imageUrl
+                    )
+                }
             }
         }
-        
-        // Mantener los ejemplos anteriores o quitarlos? El requerimiento pide integrar la llamada.
-        // Los dejaré debajo para no romper lo que el usuario tenía.
-        
-        Text(text = "Ejemplos estáticos:", modifier = Modifier.padding(16.dp), color = Color.White)
-        
-        CharacterCard(
-            name = "Maggie",
-            occupation = "Bebecito",
-            quote = "chupa chupete",
-            imageUrl = "https://cdn.thesimpsonsapi.com/500/character/5.webp",
-        )
     }
 }
 

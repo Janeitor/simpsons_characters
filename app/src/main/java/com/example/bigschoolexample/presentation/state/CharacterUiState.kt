@@ -4,6 +4,6 @@ import com.example.bigschoolexample.domain.model.Character
 
 data class CharacterUiState(
     val isLoading: Boolean = false,
-    val character: Character? = null,
+    val characters: List<Character> = emptyList(),
     val error: String? = null
 )
