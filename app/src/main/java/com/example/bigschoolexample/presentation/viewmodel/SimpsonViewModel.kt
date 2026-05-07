@@ -65,7 +65,15 @@ class SimpsonViewModel @JvmOverloads constructor(
 
     fun searchCharacters(query: String) {
         currentQuery = query
-        updateFilteredList()
+        
+        // Si no tenemos datos y el usuario busca, intentamos cargar.
+        // Pero no borramos el error manualmente; dejamos que getCharacters lo maneje.
+        if (allCharacters.isEmpty()) {
+            getCharacters()
+        } else {
+            // Si ya hay datos, simplemente filtramos lo que tenemos.
+            updateFilteredList()
+        }
     }
 
     fun filterByGender(gender: Gender) {

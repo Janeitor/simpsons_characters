@@ -50,6 +50,7 @@ import com.example.bigschoolexample.presentation.component.CharacterCard
 import com.example.bigschoolexample.presentation.component.CharactersSearchHeader
 import com.example.bigschoolexample.presentation.component.GenderFilterGroup
 import com.example.bigschoolexample.presentation.component.NoInternetView
+import com.example.bigschoolexample.presentation.component.NoResultsView
 
 
 class MainActivity : ComponentActivity() {
@@ -74,6 +75,13 @@ fun HomeScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
+    // Efecto para mostrar Toast de error cuando ya hay datos pero falla la carga de más
+    androidx.compose.runtime.LaunchedEffect(uiState.error) {
+        if (uiState.error != null && uiState.characters.isNotEmpty()) {
+            Toast.makeText(context, uiState.error, Toast.LENGTH_LONG).show()
+        }
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -96,20 +104,24 @@ fun HomeScreen(
             onGenderSelected = { viewModel.filterByGender(it) }
         )
 
-        AnimatedContent(
-            targetState = uiState,
-            transitionSpec = {
-                fadeIn(animationSpec = tween(300)) togetherWith fadeOut(animationSpec = tween(300))
-            },
-            label = "ContentAnimation"
-        ) { state ->
-            if (state.isLoading && state.characters.isEmpty()) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            if (uiState.isLoading && uiState.characters.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(color = Color.Yellow)
                 }
-            } else if (state.error != null && state.characters.isEmpty()) {
+            } else if (uiState.error != null && uiState.characters.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     NoInternetView(onRetry = { viewModel.getCharacters() })
+                }
+            } else if (uiState.characters.isEmpty() && !uiState.isLoading) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    NoResultsView(
+                        searchQuery = myQuery,
+                        onClearSearch = { 
+                            myQuery = ""
+                            viewModel.searchCharacters("")
+                        }
+                    )
                 }
             } else {
                 LazyColumn(
@@ -117,13 +129,12 @@ fun HomeScreen(
                     contentPadding = PaddingValues(bottom = 16.dp)
                 ) {
                     items(
-                        items = state.characters,
-                        key = { it.id } // Importante para las animaciones de ítems
+                        items = uiState.characters,
+                        key = { it.id }
                     ) { character ->
-                        val index = state.characters.indexOf(character)
+                        val index = uiState.characters.indexOf(character)
                         
-                        // Trigger loading more when reaching the end
-                        if (index >= state.characters.size - 1 && !state.isLoading && !state.endReached && myQuery.isEmpty()) {
+                        if (index >= uiState.characters.size - 1 && !uiState.isLoading && !uiState.endReached && myQuery.isEmpty()) {
                             viewModel.getCharacters()
                         }
 
@@ -135,11 +146,11 @@ fun HomeScreen(
                                 val randomQuote = character.phrases.randomOrNull() ?: "No tiene frases"
                                 Toast.makeText(context, randomQuote, Toast.LENGTH_LONG).show()
                             },
-                            modifier = Modifier.animateItem() // Animación básica de entrada/salida/cambio
+                            modifier = Modifier.animateItem()
                         )
                     }
 
-                    if (state.isLoading) {
+                    if (uiState.isLoading) {
                         item {
                             Box(
                                 modifier = Modifier
@@ -149,6 +160,12 @@ fun HomeScreen(
                             ) {
                                 CircularProgressIndicator(color = Color.Yellow)
                             }
+                        }
+                    } else if (uiState.error != null && uiState.characters.isNotEmpty()) {
+                        item {
+                            NoInternetView(
+                                onRetry = { viewModel.getCharacters() }
+                            )
                         }
                     }
                 }
