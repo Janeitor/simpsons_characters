@@ -2,6 +2,7 @@ package com.example.bigschoolexample.data.remote.mapper
 
 import com.example.bigschoolexample.data.remote.dto.CharacterDto
 import com.example.bigschoolexample.domain.model.Character
+import com.example.bigschoolexample.domain.model.Gender
 
 fun CharacterDto.toDomain(): Character {
     // La API devuelve rutas como "/character/1.webp"
@@ -9,12 +10,19 @@ fun CharacterDto.toDomain(): Character {
     val path = this.portraitPath ?: ""
     val fullPath = if (path.startsWith("/character")) "/500$path" else path
     
+    val genderEnum = when(this.gender?.uppercase()) {
+        "MALE" -> Gender.MALE
+        "FEMALE" -> Gender.FEMALE
+        else -> Gender.UNKNOWN
+    }
+    
     return Character(
         id = this.id,
         name = this.name,
         occupation = this.occupation ?: "Unknown",
-        phrase = this.phrases.firstOrNull() ?: "No phrase available",
+        phrases = this.phrases,
         imageUrl = "https://cdn.thesimpsonsapi.com$fullPath",
-        status = this.status ?: "Unknown"
+        status = this.status ?: "Unknown",
+        gender = genderEnum
     )
 }

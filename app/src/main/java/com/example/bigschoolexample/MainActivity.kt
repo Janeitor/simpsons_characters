@@ -19,6 +19,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,14 +29,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import android.widget.Toast
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.bigschoolexample.domain.model.Gender
 import com.example.bigschoolexample.presentation.viewmodel.SimpsonViewModel
 import com.example.bigschoolexample.ui.theme.BigSchoolExampleTheme
 import com.example.bigschoolexample.presentation.component.CharacterCard
 import com.example.bigschoolexample.presentation.component.CharactersSearchHeader
+import com.example.bigschoolexample.presentation.component.GenderFilterGroup
 
 
 class MainActivity : ComponentActivity() {
@@ -57,11 +64,12 @@ fun HomeScreen(
     viewModel: SimpsonViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.Gray)
+            .background(Color(0xFF87CEEB)) // Celeste cielo de los Simpson
     ) {
         var myQuery by remember { mutableStateOf("") }
         
@@ -73,6 +81,11 @@ fun HomeScreen(
                 myQuery = newQuery
                 viewModel.searchCharacters(newQuery)
             }
+        )
+
+        GenderFilterGroup(
+            selectedGender = uiState.selectedGender,
+            onGenderSelected = { viewModel.filterByGender(it) }
         )
 
         if (uiState.isLoading && uiState.characters.isEmpty()) {
@@ -99,8 +112,11 @@ fun HomeScreen(
                     CharacterCard(
                         name = character.name,
                         occupation = character.occupation,
-                        quote = character.phrase,
-                        imageUrl = character.imageUrl
+                        imageUrl = character.imageUrl,
+                        onClick = {
+                            val randomQuote = character.phrases.randomOrNull() ?: "No tiene frases"
+                            Toast.makeText(context, randomQuote, Toast.LENGTH_LONG).show()
+                        }
                     )
                 }
 

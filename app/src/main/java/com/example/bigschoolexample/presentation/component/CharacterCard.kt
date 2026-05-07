@@ -31,14 +31,15 @@ import coil.compose.AsyncImage
 fun CharacterCard(
     name: String,
     occupation: String,
-    quote: String,
     imageUrl: String,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
         modifier = modifier
             .fillMaxWidth()
             .padding(8.dp),
+        onClick = onClick,
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
@@ -76,22 +77,6 @@ fun CharacterCard(
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.Gray,
                 )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Cuadro de la frase (Quote)
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(color = Color(0xFFF5F5F5), RoundedCornerShape(8.dp)) // Gris muy clarito
-                        .padding(8.dp)
-                ) {
-                    Text(
-                        text = "\"$quote\"",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.DarkGray
-                    )
-                }
             }
         }
     }
@@ -103,7 +88,7 @@ fun CharacterCardPreview() {
     CharacterCard(
         name = "Homer Simpson",
         occupation = "Inspector de Seguridad Nuclear",
-        quote = "¡D'oh!",
-        imageUrl = "https://ejemplo.com/homer.png" // En el preview no cargará la URL real sin internet
+        imageUrl = "https://ejemplo.com/homer.png", // En el preview no cargará la URL real sin internet
+        onClick = {}
     )
 }

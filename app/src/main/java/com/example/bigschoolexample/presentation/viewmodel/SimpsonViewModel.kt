@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.bigschoolexample.data.connectivity.NetworkMonitor
 import com.example.bigschoolexample.data.repository.SimpsonsRepositoryImpl
 import com.example.bigschoolexample.domain.model.AppResult
+import com.example.bigschoolexample.domain.model.Gender
+import com.example.bigschoolexample.domain.model.Character
 import com.example.bigschoolexample.domain.repository.SimpsonsRepository
 import com.example.bigschoolexample.presentation.state.CharacterUiState
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,6 +26,10 @@ class SimpsonViewModel @JvmOverloads constructor(
     private val _uiState = MutableStateFlow(CharacterUiState())
     val uiState: StateFlow<CharacterUiState> = _uiState.asStateFlow()
 
+    // Para el filtrado combinado, necesitamos guardar la lista original o realizar peticiones limpias
+    private var allCharacters = mutableListOf<Character>()
+    private var currentQuery = ""
+
     init {
         getCharacters()
     }
@@ -37,12 +43,13 @@ class SimpsonViewModel @JvmOverloads constructor(
             val nextPage = _uiState.value.currentPage
             when (val result = repository.getCharacters(nextPage)) {
                 is AppResult.Success -> {
+                    allCharacters.addAll(result.data)
+                    updateFilteredList()
                     _uiState.update { 
                         it.copy(
                             isLoading = false, 
-                            characters = it.characters + result.data,
                             currentPage = nextPage + 1,
-                            endReached = result.data.isEmpty() // O basarse en un total de la API si estuviera disponible
+                            endReached = result.data.isEmpty()
                         ) 
                     }
                 }
@@ -57,29 +64,29 @@ class SimpsonViewModel @JvmOverloads constructor(
     }
 
     fun searchCharacters(query: String) {
-        if (query.isBlank()) {
-            _uiState.update { it.copy(characters = emptyList(), currentPage = 1, endReached = false) }
-            getCharacters()
-            return
+        currentQuery = query
+        updateFilteredList()
+    }
+
+    fun filterByGender(gender: Gender) {
+        _uiState.update { it.copy(selectedGender = gender) }
+        updateFilteredList()
+    }
+
+    private fun updateFilteredList() {
+        var filtered = allCharacters.toList()
+        
+        // Filtro por género
+        if (_uiState.value.selectedGender != Gender.ALL) {
+            filtered = filtered.filter { it.gender == _uiState.value.selectedGender }
         }
         
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, error = null, endReached = true) } // Bloqueamos paginación en búsqueda simple
-            
-            val result = repository.getCharacters(1)
-            when (result) {
-                is AppResult.Success -> {
-                    val filtered = result.data.filter { 
-                        it.name.contains(query, ignoreCase = true) 
-                    }
-                    _uiState.update { it.copy(isLoading = false, characters = filtered) }
-                }
-                is AppResult.Error -> {
-                    _uiState.update { it.copy(isLoading = false, error = result.message) }
-                }
-                else -> {}
-            }
+        // Filtro por texto
+        if (currentQuery.isNotBlank()) {
+            filtered = filtered.filter { it.name.contains(currentQuery, ignoreCase = true) }
         }
+        
+        _uiState.update { it.copy(characters = filtered) }
     }
 
     fun getHomer() {
