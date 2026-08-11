@@ -37,7 +37,7 @@ fun CharactersSearchHeader(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 32.dp),
+            .padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 4.dp), // Corregido y reducido el padding
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         // Título Principal
@@ -52,7 +52,7 @@ fun CharactersSearchHeader(
             color = Color.Black
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(4.dp)) // Reducido de 8.dp a 4.dp
 
         // Subtítulo
         Text(
@@ -62,7 +62,7 @@ fun CharactersSearchHeader(
             textAlign = TextAlign.Center
         )
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(12.dp)) // Reducido drásticamente de 32.dp a 12.dp
 
         // Barra de Búsqueda
         SimpsonSearchBar(
@@ -84,8 +84,8 @@ fun SimpsonSearchBar(
     TextField(
         value = query,
         onValueChange = onQueryChange,
+        textStyle = MaterialTheme.typography.bodyLarge.copy(color = Color.Black), // Forzamos el color negro aquí
         modifier = modifier
-            //.heightIn(min = 56.dp)
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         placeholder = {
@@ -114,7 +114,8 @@ fun SimpsonSearchBar(
         },
         shape = CircleShape,
         colors = TextFieldDefaults.colors(
-            // El color azul claro de fondo de la imagen
+            focusedTextColor = Color.Black,   // Aseguramos texto negro al escribir
+            unfocusedTextColor = Color.Black, // Aseguramos texto negro al estar inactivo
             focusedContainerColor = Color(0xFFE3F2FD),
             unfocusedContainerColor = Color(0xFFE3F2FD),
             disabledContainerColor = Color(0xFFE3F2FD),
